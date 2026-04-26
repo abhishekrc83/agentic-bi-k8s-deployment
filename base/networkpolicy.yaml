@@ -13,8 +13,13 @@ spec:
     - Ingress
     - Egress
   ingress:
-    # Allow traffic from ingress controller and within namespace
-    - ports:
+    # Allow traffic from ingress controller namespace only
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+        - podSelector: {}
+      ports:
         - port: 3000
           protocol: TCP
   egress:

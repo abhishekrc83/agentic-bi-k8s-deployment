@@ -1,0 +1,16 @@
+# Secrets — never commit real credentials
+base/secret.yaml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# Kustomize build output
+kustomize-build/

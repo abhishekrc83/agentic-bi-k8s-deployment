@@ -93,6 +93,7 @@ agentic-bi-k8s-deployment/
 git clone <repo-url> && cd agentic-bi-k8s-deployment
 
 # 2. Configure secrets
+cp base/secret.yaml.example base/secret.yaml
 vi base/secret.yaml   # Replace all REPLACE_ME values
 
 # 3. Deploy to dev
@@ -108,7 +109,12 @@ kubectl port-forward svc/agentic-bi -n agentic-bi 8080:80
 
 ### Secrets (required — edit before deploying)
 
-Edit `base/secret.yaml` and replace all `REPLACE_ME` values:
+Copy the example and fill in real values:
+
+```bash
+cp base/secret.yaml.example base/secret.yaml
+vi base/secret.yaml   # Replace all REPLACE_ME values
+```
 
 | Secret | Description | How to generate |
 |--------|-------------|-----------------|
@@ -116,7 +122,7 @@ Edit `base/secret.yaml` and replace all `REPLACE_ME` values:
 | `ADMIN_SECRET` | Admin login password | Choose a strong password |
 | `AUTH_SECRET` | Session signing key (≥32 chars) | `openssl rand -hex 32` |
 
-> **Tip:** For production, use an external secret manager (e.g., AWS Secrets Manager + External Secrets Operator) instead of plain `stringData`.
+> **Note:** `base/secret.yaml` is gitignored — only the `.example` template is tracked. For production, use an external secret manager (e.g., AWS Secrets Manager + External Secrets Operator) instead of plain `stringData`.
 
 ### ConfigMap (optional tuning)
 
@@ -141,6 +147,9 @@ kubectl get nodes
 ### Step 2: Configure secrets
 
 ```bash
+# Copy the example template
+cp base/secret.yaml.example base/secret.yaml
+
 # Generate AUTH_SECRET
 openssl rand -hex 32
 
@@ -339,6 +348,7 @@ kubectl kustomize overlays/prod
 | `configmap.yaml` | ConfigMap | Non-sensitive environment variables |
 | `secret.yaml` | Secret | API keys and auth tokens |
 | `deployment.yaml` | Deployment | App pods with security context, probes, resource limits |
+| `secret.yaml.example` | Template | Copy to `secret.yaml` and fill in real values |
 | `service.yaml` | Service | Internal ClusterIP routing (port 80 → 3000) |
 | `ingress.yaml` | Ingress | External HTTP(S) access via nginx |
 | `hpa.yaml` | HPA | Auto-scales on CPU (70%) and memory (80%) |
