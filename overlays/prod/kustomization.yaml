@@ -1,0 +1,68 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+namespace: agentic-bi
+
+patches:
+  # Production: 3 replicas, higher resources
+  - target:
+      kind: Deployment
+      name: agentic-bi
+    patch: |
+      - op: replace
+        path: /spec/replicas
+        value: 3
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/requests/cpu
+        value: 250m
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/requests/memory
+        value: 256Mi
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/cpu
+        value: "1"
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/memory
+        value: 512Mi
+
+  # Production HPA
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: agentic-bi
+    patch: |
+      - op: replace
+        path: /spec/minReplicas
+        value: 3
+      - op: replace
+        path: /spec/maxReplicas
+        value: 10
+
+  # Production ingress with TLS
+  - target:
+      kind: Ingress
+      name: agentic-bi
+    patch: |
+      - op: replace
+        path: /spec/rules/0/host
+        value: bi.yourdomain.com
+      - op: add
+        path: /spec/tls
+        value:
+          - hosts:
+              - bi.yourdomain.com
+            secretName: agentic-bi-tls
+
+  # Stricter rate limit in prod
+  - target:
+      kind: ConfigMap
+      name: agentic-bi-config
+    patch: |
+      - op: replace
+        path: /data/RATE_LIMIT_RPM
+        value: "5"
+      - op: replace
+        path: /data/LLM_BUDGET_PER_HOUR
+        value: "100"

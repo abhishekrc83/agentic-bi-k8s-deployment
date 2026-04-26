@@ -1,0 +1,30 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: agentic-bi
+  namespace: agentic-bi
+  labels:
+    app.kubernetes.io/name: agentic-bi
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: agentic-bi
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Allow traffic from ingress controller and within namespace
+    - ports:
+        - port: 3000
+          protocol: TCP
+  egress:
+    # DNS resolution
+    - ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    # HTTPS to LLM APIs (Groq, OpenAI) and external data APIs
+    - ports:
+        - port: 443
+          protocol: TCP

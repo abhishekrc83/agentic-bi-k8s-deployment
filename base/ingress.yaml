@@ -1,0 +1,29 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: agentic-bi
+  namespace: agentic-bi
+  labels:
+    app.kubernetes.io/name: agentic-bi
+  annotations:
+    # Adjust for your ingress controller (nginx, traefik, alb, etc.)
+    nginx.ingress.kubernetes.io/proxy-body-size: "4m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "120"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: agentic-bi.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: agentic-bi
+                port:
+                  name: http
+  # Uncomment for TLS
+  # tls:
+  #   - hosts:
+  #       - agentic-bi.local
+  #     secretName: agentic-bi-tls
